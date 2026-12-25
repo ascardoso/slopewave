@@ -136,7 +136,7 @@ h1{font-size:26px;line-height:1.05;font-weight:700;margin:0 0 8px}
 </style>
 <section id="how">
 <h2>How to patch</h2>
-<p>New here? <strong>Tutorials</strong>, at the top, build five patches with you, one cable at a time.</p>
+<p>New here? <strong>Tutorials</strong>, at the top, build nine patches with you, one cable at a time.</p>
 <p>Each patch opens with only the modules it uses. Tap + Module to add another, or the × on a panel to take it off along with its cables. With a mouse you can drag a module from the list to where you want it, and drag a panel by its title to move it.</p>
 <p>Tap an output (shaded strip), then an input. On a Mac you can drag instead. Tap a connected input to pull its last cable out. Inputs accept several cables and add them together.</p>
 <p>Red jacks carry pulses, blue ones control voltage, grey ones audio, but any output can go to any input. Patch a slope's End to its own Trig and it cycles; make it fast and it becomes an oscillator.</p>
@@ -156,7 +156,7 @@ h1{font-size:26px;line-height:1.05;font-weight:700;margin:0 0 8px}
 #dock #tut button:disabled{opacity:.35}
 .lesson #keys,.lesson #od,.lesson #ou,.lesson #latch{display:none}.lesson.keyson #keys{display:block}.lesson.keyson #od,.lesson.keyson #ou,.lesson.keyson #latch{display:inline-block}
 body.lesson{padding-bottom:340px}.lesson #how{display:none}.lesson #cables.dim path{opacity:.7}
-.tgt{animation:tgt 1.1s ease-in-out infinite;border-radius:8px;background:var(--sun)!important}
+.sw .tgt{color:var(--ink)!important}.tgt{animation:tgt 1.1s ease-in-out infinite;border-radius:8px;background:var(--sun)!important}
 @keyframes tgt{50%{box-shadow:0 0 0 5px var(--sun)}}
 </style>
 <div id="dock"><div id="tut" role="region" aria-label="Tutorial" hidden><p class="n" id="tn"></p><p class="do" id="tdo" aria-live="polite"></p><p id="twhy"></p><div class="bt"><button id="tback" class="q">Back</button><button id="tauto" class="q">Do it for me</button><button id="tnext">Next</button><button id="tend" class="q">Leave</button></div></div><div class="row"><button id="go">Start</button><span id="hint"></span><button id="cancel" hidden>Cancel</button><button id="od" aria-label="Octave down">−</button><button id="ou" aria-label="Octave up">+</button><button id="latch" aria-pressed="false">Hold</button></div><div id="keys" aria-label="Keyboard"></div></div>
@@ -357,7 +357,7 @@ const PRE=[
  {v:2,g:'From the Serge manual',name:'Locking onto overtones',about:'Manual p. 5-2. The Wide-range oscillator holds a low note and syncs the Variable oscillator, which Slope 2 sweeps up and down. Instead of gliding, it steps from one overtone to the next in just intonation. Turn up Level 2 to hear the low note.',seed:7,
   knobs:{'pco.freq':55,'nto.freq':110,'nto.aux':.6,'s2.rise':7,'s2.fall':7,'mix.l1':.6,'mix.l2':.25,'scope.time':.04},
   cables:C('pco.saw>nto.sync s2.end>s2.trig s2.out>nto.aux nto.sine>mix.a1 pco.tri>mix.a2 mix.sum>out.l nto.sine>scope.x pco.saw>scope.y')},
- {v:2,g:'From the Serge manual',name:'Linear FM bells',about:'Manual p. 4-15. One sine modulates another through the linear input, so the tone colour changes while the pitch stays put. The ADSR fades the modulation as each note dies. Level 3 on the mixer sets how bright the strike is.',seed:7,
+ {v:2,g:'From the Serge manual',name:'Linear FM bells',about:'Manual p. 4-15. One sine modulates another through the linear input, so the strike is bright and the tail is pure. The ADSR fades the modulation as each note dies. Level 3 on the mixer sets how bright the strike is.',seed:7,
   knobs:{...SQ('a',[0,7,12,14,19,14,12,7,5,12,17,19,24,19,17,12]),'nto.freq':196,'nto.fm':.75,'pco.freq':686,'s3.rise':.02,'s3.fall':.36,'adsr.s':0,'adsr.a':.001,'adsr.r':.0005,'adsr.k':1.6,'mix.l3':1,'mix.l1':.75,'mix.law':0,'eq.b4':.2,'scope.time':.03},
   cables:C('s3.end>s3.trig s3.end>tkb.clk s3.end>adsr.trig tkb.a>nto.voct tkb.a>pco.voct pco.sine>mix.a3 adsr.out>mix.c3 mix.o3>nto.fm nto.sine>mix.a1 adsr.out>mix.c1 mix.o1>eq.in eq.out>out.l mix.o1>scope.x adsr.out>scope.y')},
  {v:2,g:'From the Serge manual',name:'Ring of two sines',about:'Manual p. 4-24. Two pure tones go in and only their sum and difference come out. The sequencer moves one of them, so the pair spreads and closes. Turn VCA to ring down to bring the plain tone back.',seed:7,
@@ -630,19 +630,81 @@ const LESSONS=[
   [{c:'s3.end>s2.trig'},'The same clock pulse also starts Slope 2, once per note.'],
   [{c:'s2.out>mix.c1'},'Slope 2 opens and closes the volume, so the notes are now separate.'],
   [{c:'s2.out>vcf.vcf'},'The same envelope reaches the filter. It needs an amount before you hear it.'],
-  [{k:'vcf.famt',v:.75},'The filter opens and shuts with each note: the classic pluck. Watch its curve jump. Now try Q for more edge, or Slope 3 Fall for the tempo.']]}];
+  [{k:'vcf.famt',v:.75},'The filter opens and shuts with each note: the classic pluck. Watch its curve jump. Now try Q for more edge, or Slope 3 Fall for the tempo.']]},
+ {t:'See what you hear',d:'Watch a wave on the scope while you flatten it, flip it and filter it.',m:['s1','scope','wt','wb','eq','out'],set:{'s1.rise':.003861,'s1.fall':.003861,'wt.gain':.1,'scope.time':.03},s:[
+  [{c:'s1.end>s1.trig'},'Slope 1 is an oscillator, about 130 cycles a second.'],
+  [{c:'s1.out>scope.x'},'There it is, in yellow: a triangle. The scope draws voltage going up and down over time.'],
+  [{c:'s1.out>wt.in'},'The top wave module is a soft clipper. With little gain it leaves the wave almost alone.'],
+  [{c:'wt.out>out.l'},'A quiet, mellow triangle.'],
+  [{c:'wt.out>scope.y'},'The blue trace is what you hear, next to the yellow original.'],
+  [{k:'wt.gain',v:.9},'The blue wave hits a ceiling and its tops go flat. Flat tops with steep sides mean more overtones, so it sounds louder, hollow and buzzy.'],
+  [{s:'scope.xy',v:1},'Now one trace is drawn against the other, so you see the module itself: input from left to right, output from bottom to top. The bend at both ends is the clipping.'],
+  [{c:'s1.out>wb.a'},'The bottom wave module gets the same triangle. It works in a different way.'],
+  [{x:'wt.out>out.l'},'Out with the clipper. Leave that cable; the next one starts from another module.'],
+  [{c:'wb.o1>out.l'},'An octave higher! It flips the lower half of the wave upward, so each cycle now has two peaks instead of one.'],
+  [{k:'wb.shape',v:.35},'A second flip is fading in after the first, which adds new, higher overtones.'],
+  [{x:'wb.o1>out.l'},'One more module to put in between.'],
+  [{c:'wb.o2>eq.in'},'This is the second output: the same wave squared up, so it has more overtones for the EQ to work on. The EQ has ten fixed bands, spaced so that no single key is favored.'],
+  [{c:'eq.out>out.l'},'With every band at zero, it changes nothing.'],
+  [{k:'eq.b5',v:.95},'The band at 777 Hz picks out one overtone and makes it ring. Try the others: left of center removes a band, and far right makes it sing.']]},
+ {t:'Bells and metal',d:'Two oscillators, and two ways to make them clang.',m:['src','nto','pco','adsr','ring','mix','out'],keys:1,set:{'nto.freq':261.626,'pco.freq':366,'adsr.a':.001,'adsr.k':1.4,'adsr.s':0,'adsr.r':1.2,'mix.law':0,'mix.l1':.7,'mix.l2':.8},s:[
+  [{c:'nto.sine>mix.a1'},'A dedicated oscillator needs no patching to run. Sine is the purest wave: a single tone with no overtones.'],
+  [{c:'mix.sum>out.l'},'A steady middle C.'],
+  [{c:'src.voct>nto.voct'},'It follows the keys.'],
+  [{c:'src.gate>adsr.gate'},'The ADSR waits for a key. It has four parts: attack, decay, sustain and release. Sustain is at zero here, so notes die away even while you hold them, as a struck object does.'],
+  [{c:'adsr.out>mix.c1'},'Play some keys. Soft and round, but not yet a bell.'],
+  [{c:'src.voct>pco.voct'},'The second oscillator now follows the keys too, tuned well above the first and not in harmony with it.'],
+  [{c:'pco.sine>nto.fm'},'It is wired to shake the pitch of the first one, very fast. The amount is still zero.'],
+  [{k:'nto.fm',v:.35},'Play. There is your bell. The shaking is too fast to hear as vibrato, so it becomes new overtones, and because the two are not in harmony the result is metallic. This is FM.'],
+  [{k:'nto.fm',v:0},'Back to a pure tone, for the second way.'],
+  [{c:'nto.sine>ring.x'},'One oscillator into the ring modulator.'],
+  [{c:'pco.sine>ring.y'},'And the other. The ring modulator multiplies them together.'],
+  [{c:'adsr.out>mix.c2'},'The same envelope will shape its sound.'],
+  [{c:'ring.out>mix.a2'},'Play. Two new tones join in: the sum and the difference of the two pitches.'],
+  [{k:'mix.l1',v:0},'Now you hear the ring modulator alone. Neither original pitch is left, only the sum and the difference. Turn VCA to ring down to bring back the plain tone, or change the Pitch of the second oscillator for other metals.']]},
+ {t:'One line, three voices',d:'Turn a single melody into moving chords with the shift register.',m:['s4','tkb','asr','s1','s2','s3','mix','out'],set:{'s1.rise':.0038,'s1.fall':.0038,'s2.rise':.0019,'s2.fall':.0057,'s3.rise':.0038,'s3.fall':.0038,'s4.rise':.01,'s4.fall':.38,'mix.l1':.5,'mix.l2':.4,'mix.l3':.45},s:[
+  [{c:'s4.end>s4.trig'},'Slope 4 is the clock this time, a little over two beats a second.'],
+  [{c:'s4.end>tkb.clk'},'The sequencer steps along.'],
+  [{g:[0,7,12,15,19,15,10,7,3,10,15,19,22,17,14,10]},'A melody for the three voices to share.'],
+  [{c:'s1.end>s1.trig'},'The first voice.'],
+  [{c:'s1.out>mix.a1'},'Into the mixer.'],
+  [{c:'mix.sum>out.l'},'One steady note, waiting for its melody.'],
+  [{c:'tkb.a>asr.in'},'The melody goes to the shift register first, not to the voice.'],
+  [{c:'s4.end>asr.pulse'},'Watch the three tanks. On each beat a new voltage enters the first one, and the older ones move along to the second and third.'],
+  [{c:'asr.o1>s1.voct'},'Voice one plays the newest note.'],
+  [{c:'s2.end>s2.trig'},'The second voice, with a slightly brighter shape.'],
+  [{c:'s2.out>mix.a2'},'It drones on one note underneath.'],
+  [{c:'asr.o2>s2.voct'},'Voice two now plays the same melody one beat behind, like a round.'],
+  [{c:'s3.end>s3.trig'},'The third voice.'],
+  [{c:'s3.out>mix.a3'},'Droning again, but not for long.'],
+  [{c:'asr.o3>s3.voct'},'Three beats of the melody sound together, so one line has become chords that never stop moving. Redraw the row and hear the harmony change with it.']]},
+ {t:'Patches that decide',d:'Compare voltages to make choices, then scale and flip them.',m:['s1','ssg','com','s2','prc1','mix','out'],set:{'s1.rise':.003,'s1.fall':.003,'s2.rise':.006,'s2.fall':.12,'ssg.srate':6},s:[
+  [{c:'s1.end>s1.trig'},'An oscillator, to give us something to control.'],
+  [{c:'s1.out>mix.a1'},'Through the mixer.'],
+  [{c:'mix.o1>out.l'},'A steady note.'],
+  [{c:'ssg.scyc>ssg.sin'},'The smooth side now cycles by itself. Its Cycle output tells it to rise until it nears the top, then to fall until it nears the bottom. Watch the dark blue line glide.'],
+  [{c:'ssg.smooth>com.p1'},'A comparator asks one question: is + higher than −? Nothing is plugged into −, so it counts as zero, and the answer is always yes. The panel is lit.'],
+  [{k:'com.o1',v:-2.5},'Offset has lowered the + side. Now it blinks: on while the glide is in its upper half, off in the lower. A smooth voltage has become a yes or no.'],
+  [{c:'com.g1>s2.in'},'Slope 2 softens that hard switch into a small envelope.'],
+  [{c:'s2.out>mix.c1'},'The decision is now a rhythm.'],
+  [{k:'com.o1',v:-1.5},'The question is easier to say yes to, so each note is longer. The speed of the rhythm has not changed.'],
+  [{c:'ssg.smooth>prc1.a'},'The processor resizes voltages. It can also add up to three of them. The same glide goes in.'],
+  [{c:'prc1.out>s1.voct'},'The pitch follows the full glide: wild swoops across several octaves.'],
+  [{k:'prc1.a',v:.25},'A quarter of the size, so the swoop shrinks to less than an octave.'],
+  [{k:'prc1.a',v:-.25},'Below zero the voltage is flipped, so what rose now falls. Each note becomes a dip instead of a hill.'],
+  [{k:'prc1.off',v:1},'Offset adds a fixed voltage: one volt, so everything plays an octave higher. The second comparator and the second processor work the same way. Try them on your own.']]}];
 const jn=(id,k)=>{const[a,b]=id.split('.'),m=RACK.find(x=>x.id===a);const l=m[k].find(j=>j[0]===b)[1];return a==='src'?l:m.title+' '+l},kn=id=>RACK.find(m=>m.id===id.split('.')[0]).title+' '+SPEC[id].label,has=c=>P.cables.some(x=>x.join('>')===c);
 const act=()=>L.d.s[L.i][0];
-function met1(a){if(a.c)return has(a.c);if(a.x)return!has(a.x);if(a.k)return Math.abs(pos(a.k)-(isLog(a.k)?Math.log(a.v/SPEC[a.k].min)/Math.log(SPEC[a.k].max/SPEC[a.k].min):(a.v-SPEC[a.k].min)/(SPEC[a.k].max-SPEC[a.k].min)))<(a.t||.03);if(a.g)return ST.filter(n=>P.knobs['tkb.a'+(n+1)]>0).length>5;return true}
-function glow(){rack.querySelectorAll('.tgt').forEach(e=>e.classList.remove('tgt'));if(!L||L.ok)return null;const a=act();let e=null;if(a.c){const[o,i]=a.c.split('>');e=arm===o?inE[i]:outE[o]}else if(a.x)e=inE[a.x.split('>')[1]];else if(a.k)e=kel[a.k];else if(a.g)e=gr;e?.classList.add('tgt');return e}
+function met1(a){if(a.c)return has(a.c);if(a.x)return!has(a.x);if(a.s)return Math.round(P.knobs[a.s])===a.v;if(a.k)return Math.abs(pos(a.k)-(isLog(a.k)?Math.log(a.v/SPEC[a.k].min)/Math.log(SPEC[a.k].max/SPEC[a.k].min):(a.v-SPEC[a.k].min)/(SPEC[a.k].max-SPEC[a.k].min)))<(a.t||.03);if(a.g)return ST.filter(n=>P.knobs['tkb.a'+(n+1)]>0).length>5;return true}
+function glow(){rack.querySelectorAll('.tgt').forEach(e=>e.classList.remove('tgt'));if(!L||L.ok)return null;const a=act();let e=null;if(a.c){const[o,i]=a.c.split('>');e=arm===o?inE[i]:outE[o]}else if(a.x)e=inE[a.x.split('>')[1]];else if(a.s)e=rack.querySelector(`[data-s="${a.s}"][data-v="${a.v}"]`);else if(a.k)e=kel[a.k];else if(a.g)e=gr;e?.classList.add('tgt');return e}
 function see(e){if(!e)return;const b=e.getBoundingClientRect(),top=60,bot=$('dock').getBoundingClientRect().top-12;if(b.top<top||b.bottom>bot)scrollBy({top:b.top-(top+Math.max(0,(bot-top-b.height)/2)),behavior:calm.matches?'auto':'smooth'})}
 function lessonShow(){const a=act(),n=L.d.s.length,last=L.i===n-1;$('tn').textContent=`${L.d.t}: step ${L.i+1} of ${n}`;
- const c=a.c?.split('>');$('tdo').textContent=a.c?`${jn(c[0],'outs')} → ${jn(c[1],'ins')}`:a.x?`Tap ${jn(a.x.split('>')[1],'ins')} to pull its cable out`:a.k?`Turn ${kn(a.k)} to about ${show(a.k,a.v)}`:a.g?'Draw a melody across row A':'Meet the slope';
- $('twhy').textContent=L.ok?L.d.s[L.i][1]:a.c?(L.i<3?'Tap the lit output, then the lit input. With a mouse you can drag from one to the other.':'Tap the lit output, then the lit input.'):a.k?'Drag the lit knob up or down. The value underneath shows where you are.':a.g?'Slide a finger or the mouse across the lit grid. Each bar is one note, and higher bars are higher notes.':'';
+ const c=a.c?.split('>');$('tdo').textContent=a.c?`${jn(c[0],'outs')} → ${jn(c[1],'ins')}`:a.x?`Tap ${jn(a.x.split('>')[1],'ins')} to pull its cable out`:a.s?`Switch the ${name(a.s.split('.')[0])} to ${RACK.find(m=>m.id===a.s.split('.')[0]).sw[1][a.v]}`:a.k?`Turn ${kn(a.k)} to about ${show(a.k,a.v)}`:a.g?'Draw a melody across row A':'Meet the slope';
+ $('twhy').textContent=L.ok?L.d.s[L.i][1]:a.c?(L.i<3?'Tap the lit output, then the lit input. With a mouse you can drag from one to the other.':'Tap the lit output, then the lit input.'):a.s?'Tap the lit button.':a.k?'Drag the lit knob up or down. The value underneath shows where you are.':a.g?'Slide a finger or the mouse across the lit grid. Each bar is one note, and higher bars are higher notes.':'';
  $('tauto').hidden=L.ok;$('tback').disabled=!L.i;const b=$('tnext');b.disabled=!L.ok;b.textContent=last?'Finish':'Next';b.classList.toggle('ok',L.ok);const e=glow();if(!L.ok)requestAnimationFrame(()=>see(e))}
 function lessonCheck(){if(!L)return;const a=act();if(drag&&a.k)return;if(!L.ok&&met1(a)){L.ok=true;lessonShow()}}
 function step(i){L.i=i;L.ok=met1(act());if(act().g){row='a';grid()}lessonShow()}
-function begin(d){leave();mark();L={d,i:0,ok:false,was:hist[hist.length-1]};load({v:2,name:d.t,about:'',seed:7,knobs:d.set,cables:[],mods:d.m},true);$('patch').selectedIndex=-1;$('lessons').hidden=true;$('learn').setAttribute('aria-expanded',false);$('tut').hidden=false;document.body.classList.add('lesson');document.body.classList.toggle('keyson',!!d.keys);palette(false);fit();buildKeys();scrollTo(0,0);step(0);if(!on)start()}
+function begin(d){leave();mark();L={d,i:0,ok:false,was:hist[hist.length-1]};load({v:2,name:d.t,about:'',seed:7,knobs:d.set,cables:[],mods:d.m},true);$('patch').selectedIndex=-1;say('');$('lessons').hidden=true;$('learn').setAttribute('aria-expanded',false);$('tut').hidden=false;document.body.classList.add('lesson');document.body.classList.toggle('keyson',!!d.keys);palette(false);fit();buildKeys();scrollTo(0,0);step(0);if(!on)start()}
 function leave(){if(!L)return;L=null;glow();$('tut').hidden=true;document.body.classList.remove('lesson','keyson');fit();buildKeys()}
 $('lessons').innerHTML=LESSONS.map((d,n)=>`<button data-l="${n}"><b>${d.t}</b>${d.d} ${d.s.length} steps.</button>`).join('');
 $('learn').onclick=()=>{const o=$('lessons').hidden;$('lessons').hidden=!o;$('learn').setAttribute('aria-expanded',o)};
@@ -650,7 +712,7 @@ $('lessons').onclick=e=>{const b=e.target.closest('button');if(b)begin(LESSONS[b
 $('tback').onclick=()=>{if(L.i)step(L.i-1)};
 $('tnext').onclick=()=>{if(!L.ok)return;if(L.i<L.d.s.length-1){step(L.i+1);return}const t=L.d.t;leave();say(`You finished “${t}”. The patch is still here to play with, and you can save it below.`);scrollTo(0,0)};
 $('tend').onclick=()=>leave();
-$('tauto').onclick=()=>{const a=act();mark();if(a.c){P.cables.push(a.c.split('>'));disarm();commit()}else if(a.x){P.cables=P.cables.filter(c=>c.join('>')!==a.x);disarm();commit()}else if(a.k)setK(a.k,a.v);else if(a.g){a.g.forEach((v,n)=>setK('tkb.a'+(n+1),v/60));grid()}};
+$('tauto').onclick=()=>{const a=act();mark();if(a.c){P.cables.push(a.c.split('>'));disarm();commit()}else if(a.x){P.cables=P.cables.filter(c=>c.join('>')!==a.x);disarm();commit()}else if(a.s){P.knobs[a.s]=a.v;send({t:'patch',p:P});swUI();pics(a.s.split('.')[0]);keep()}else if(a.k)setK(a.k,a.v);else if(a.g){a.g.forEach((v,n)=>setK('tkb.a'+(n+1),v/60));grid()}};
 
 // ---- saving ----
 function list(){const s=$('patch');s.innerHTML='';const G={},grp=l=>{if(!G[l]){G[l]=document.createElement('optgroup');G[l].label=l;s.append(G[l])}return G[l]};PRE.forEach((p,i)=>grp(p.g||'Lab patches').append(new Option(p.name,'p'+i)));const mine=grp('Saved');Object.entries(saved).sort((a,b)=>a[1].name.localeCompare(b[1].name)).forEach(([k,p])=>mine.append(new Option(p.name,'u'+k)));mine.hidden=!Object.keys(saved).length;const c=[...s.options].find(o=>o.text===P.name);if(c)s.value=c.value;else s.selectedIndex=-1}

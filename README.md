@@ -12,13 +12,17 @@ To host it on GitHub Pages, push these files to a repository, then choose the br
 
 ## Learn it
 
-Press **Tutorials** at the top of the page. Five guided lessons start from an empty rack, show only the modules they need, and light up each jack and knob in turn:
+Press **Tutorials** at the top of the page. Nine guided lessons start from an empty rack, show only the modules they need, and light up each jack and knob in turn:
 
 1. Make your first sound
 2. Play it from the keyboard
 3. Notes below the note
 4. Random notes that play themselves
 5. A sequence with a filter
+6. See what you hear
+7. Bells and metal
+8. One line, three voices
+9. Patches that decide
 
 ## Patch it
 

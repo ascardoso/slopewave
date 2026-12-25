@@ -2,7 +2,7 @@
 
 A modular synthesizer that runs in a web page. Patch 23 modules together, watch their voltages move, and play the result from the screen, a computer keyboard or a MIDI keyboard.
 
-It is inspired by the Serge Modular system and recreates how its modules behave. It is not a circuit model.
+It is inspired by the Serge Modular system. It recreates what the modules do, not the electronics inside them, so patches work the same way but it will not sound identical to the hardware.
 
 ## Run it
 
@@ -22,6 +22,7 @@ Press **Tutorials** at the top of the page. Five guided lessons start from an em
 
 ## Patch it
 
+- Each patch opens with only the modules it uses. Tap **+ Module** to add one, or the × on a panel to take it off. With a mouse, drag modules where you want them.
 - Tap an output, then an input. With a mouse you can also drag.
 - Tap a connected input to pull its cable out, then Cancel or Esc to drop it.
 - Patch a slope's **End** to its own **Trig** and it cycles. Make it fast and it is an oscillator.

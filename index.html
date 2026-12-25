@@ -85,8 +85,19 @@ h1{font-size:26px;line-height:1.05;font-weight:700;margin:0 0 8px}
 #pads{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:4px 10px 6px}#pads button{min-height:46px;border:0;border-radius:4px;background:var(--ink);color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}#pads .on{background:var(--red)}
 .tkb .j{flex-basis:42px}.eq .o .j{max-width:120px}
 @media(min-width:680px){.tkb{grid-column:1/-1}.tkb #pads{grid-template-columns:repeat(16,1fr)}.tkb .j{flex-basis:46px}}
-#nav{position:sticky;top:0;z-index:8;display:flex;gap:6px;overflow-x:auto;background:var(--bg);padding:7px 12px;margin-bottom:4px;scrollbar-width:none}
+#nav{display:flex;gap:6px;overflow-x:auto;background:var(--bg);padding:7px 12px;margin-bottom:4px;scrollbar-width:none}
 #nav button{flex:none;min-height:44px;border:0;border-radius:6px;background:var(--deep);color:#fff;padding:0 12px;font-size:15px}
+/* modules on the rack */
+#top{position:sticky;top:0;z-index:8;background:var(--bg)}
+#pal{position:absolute;top:100%;left:0;right:0;box-shadow:0 8px 22px #0007;max-height:min(56vh,430px);overflow-y:auto;background:var(--deep);color:#fff;padding:4px 10px 12px;margin:0 8px;border-radius:0 0 6px 6px}#pal.away{visibility:hidden}
+#pal h3{font-size:14px;font-weight:500;margin:9px 0 5px}#pal div{display:flex;flex-wrap:wrap;gap:6px}
+#pal button{min-height:42px;border:0;border-radius:4px;background:var(--panel);color:var(--ink);padding:0 12px;font-size:15px;touch-action:manipulation}
+#nav #add{position:sticky;left:0;background:var(--sun);color:var(--ink);font-weight:700;box-shadow:0 0 0 5px var(--bg)}
+.mod{position:relative}.mod h2{padding-right:34px!important}.out h2{padding-right:8px!important}.mod h2 .off{position:absolute;top:0;right:0;width:36px;height:34px;padding:0;border:0;background:none;color:var(--mute);font-size:19px;line-height:1}
+.lesson .off,.lesson #add{display:none!important}
+.drop{outline:4px solid var(--sun);outline-offset:-1px}
+#held{position:fixed;z-index:20;pointer-events:none;background:var(--sun);color:var(--ink);padding:7px 12px;border-radius:4px;font-weight:700;transform:translate(10px,10px)}
+@media(hover:hover){.mod h2{cursor:grab}#pal button{cursor:grab}}
 /* compact size */
 #rack{grid-template-columns:repeat(auto-fill,minmax(204px,1fr));grid-auto-rows:2px;gap:0 8px;padding:0 8px;max-width:2200px}
 .mod{align-self:start;margin-bottom:8px}
@@ -105,7 +116,8 @@ h1{font-size:26px;line-height:1.05;font-weight:700;margin:0 0 8px}
 @media(min-width:680px){#pads button{min-height:32px}.tkb .jk.o .j{flex-basis:36px}}
 .audio{--c:#4a4d57}.cv{--c:var(--blue)}.pulse{--c:var(--red)}
 </style>
-<nav id="nav" aria-label="Modules"></nav>
+<div id="top"><nav id="nav" aria-label="Modules"></nav><div id="pal" hidden></div></div>
+<div id="held" hidden></div>
 <main id="rack"></main>
 <style>
 #how{color:#fff;max-width:1500px;margin:auto;padding:28px 16px}
@@ -125,11 +137,12 @@ h1{font-size:26px;line-height:1.05;font-weight:700;margin:0 0 8px}
 <section id="how">
 <h2>How to patch</h2>
 <p>New here? <strong>Tutorials</strong>, at the top, build five patches with you, one cable at a time.</p>
+<p>Each patch opens with only the modules it uses. Tap + Module to add another, or the × on a panel to take it off along with its cables. With a mouse you can drag a module from the list to where you want it, and drag a panel by its title to move it.</p>
 <p>Tap an output (shaded strip), then an input. On a Mac you can drag instead. Tap a connected input to pull its last cable out. Inputs accept several cables and add them together.</p>
 <p>Red jacks carry pulses, blue ones control voltage, grey ones audio, but any output can go to any input. Patch a slope's End to its own Trig and it cycles; make it fast and it becomes an oscillator.</p>
 <p>While the sound runs, the small pictures show the real voltages: a dot moves along each slope and envelope, and turns black when a trigger is ignored. At audio speed the dot becomes a white outline. The strip at the right of Smooth and stepped is the Coupler, and a comparator lights up when it is on.</p>
 <p>Drag knobs up and down, hold Shift for fine moves, double-tap to reset. The computer keys A to K play notes. The comparators follow the usual convention: a rising + input turns the output on.</p>
-<p>This is a functional recreation, written from how the modules behave, not a circuit model.</p>
+<p>This recreates what the modules do, not the electronics inside them. It was written from descriptions of how they behave, so patches work the same way, but it does not simulate the original circuits and will not sound identical to the hardware.</p>
 <p><strong>Credits.</strong> Inspired by the Serge Modular system created by Serge Tcherepnin. An independent project, not affiliated with or endorsed by him or by the makers of Serge modules. Page numbers refer to <em>An Introduction to the Serge Modular Music System</em> by Rich Gold with Darrel Johansen and Marina LaPalma. Row numbers refer to the <a href="https://docs.google.com/spreadsheets/d/1lvZ-wDBn_yVEThCjtVBJgLzp6FQL1t48hXWPaoStrHg/" style="color:#ffe39a">Serge Patch Quick Reference</a> spreadsheet.</p>
 </section>
 <style>
@@ -377,12 +390,13 @@ const PRE=[
  {v:2,g:'From the patch spreadsheet',name:'Comparator fuzz',about:'Serge Patch Quick Reference, row 65 (lo-fi preamp). A comparator hears its own output through Processor 1 and breaks a clean triangle into grit. Processor 1 Offset sets the thickness. Play the keyboard.',seed:7,
   knobs:{'s1.rise':.0045,'s1.fall':.0045,'prc1.a':.6,'prc1.off':.3,'s2.rise':.01,'s2.fall':.5,'s4.rise':1.6,'s4.fall':2.2,'prc1.c':.25,'vcf.freq':2400,'vcf.q':.2,'mix.l1':.6,'scope.time':.03},
   cables:C('s1.end>s1.trig src.voct>s1.voct s1.out>com.p1 com.g1>prc1.a prc1.out>com.n1 s4.end>s4.trig s4.out>prc1.c com.g1>vcf.in vcf.lp>mix.a1 mix.sum>out.l vcf.lp>scope.x s1.out>scope.y')},
- {v:2,name:'Empty rack',about:'No cables. Start by patching Slope 1 End to its Trig, turn Rise and Fall down to a few milliseconds, then send Out to Left.',seed:7,knobs:{},cables:[]}];
+ {v:2,name:'Empty rack',mods:['s1','out'],about:'No cables, and just two modules. Tap + Module to add more. Start by patching Slope 1 End to its Trig, turn Rise and Fall down to a few milliseconds, then send Out to Left.',seed:7,knobs:{},cables:[]}];
 // Version 1 had one wave multiplier with an Even output, and linear VCAs only
 function lift1(p){const c=Array.isArray(p.cables)?p.cables.filter(Array.isArray):[],ev=c.some(x=>x[0]==='wm.even');return{...p,v:2,knobs:{'mix.law':0,'eq.res':0,...p.knobs},cables:[...c.map(x=>x[0]==='wm.even'?['wb.o1',x[1]]:x),...(ev?[['wm.fold','wb.a']]:[])]}}
 function clean(p){if(!p||typeof p!=='object')throw Error('Not a patch');if(!(p.v>=2))p=lift1(p);const kn=base();for(const n of KN){const v=Number(p.knobs?.[n]);if(p.knobs?.[n]!=null&&isFinite(v))kn[n]=Math.min(SPEC[n].max,Math.max(SPEC[n].min,v))}
  const seen=new Set,cb=(Array.isArray(p.cables)?p.cables:[]).filter(c=>Array.isArray(c)&&OUTS.includes(c[0])&&INS.includes(c[1])&&!seen.has(c+'')&&seen.add(c+'')).map(c=>[c[0],c[1]]);
- return{v:2,name:String(p.name||'Untitled').slice(0,50),about:String(p.about||'').slice(0,400),seed:Math.min(999999999,Math.max(1,Math.floor(Number(p.seed))||1)),knobs:kn,cables:cb}}
+ const need=new Set(['out',...cb.flatMap(c=>c.map(x=>x.split('.')[0]))]),given=Array.isArray(p.mods)?[...new Set(p.mods)].filter(i=>RACK.some(m=>m.id===i)):[],mods=given.length?[...given,...RACK.map(m=>m.id).filter(i=>need.has(i)&&!given.includes(i))]:RACK.map(m=>m.id).filter(i=>need.has(i));
+ return{v:2,mods,name:String(p.name||'Untitled').slice(0,50),about:String(p.about||'').slice(0,400),seed:Math.min(999999999,Math.max(1,Math.floor(Number(p.seed))||1)),knobs:kn,cables:cb}}
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 let P=clean(PRE[0]),hist=[],saved=store.get('slopewave.saved')||{};
 const say=t=>$('say').textContent=t;
@@ -422,7 +436,7 @@ const pos=n=>{const s=SPEC[n],v=P.knobs[n];return isLog(n)?Math.log(v/s.min)/Mat
 const unpos=(n,x)=>{const s=SPEC[n];x=Math.min(1,Math.max(0,x));return isLog(n)?s.min*Math.pow(s.max/s.min,x):s.min+x*(s.max-s.min)};
 const col={s1:'#d9321f',s2:'#f6b81a',s3:'#1f63d6',s4:'#e8762b',wm:'#f6b81a',ssg:'#7fb4e6',mix:'#16181f',eq:'#d9321f',src:'#e8762b',out:'#f6b81a',wt:'#d9321f',wb:'#1f63d6',vcf:'#e8762b',asr:'#1f63d6',com:'#d9321f',prc1:'#7fb4e6',prc2:'#f6b81a',nto:'#f6b81a',pco:'#1f63d6',adsr:'#d9321f',ring:'#e8762b'};
 const jack=(m,j,io)=>`<button class="j ${j[2]}" data-${io}="${m.id}.${j[0]}" aria-label="${m.title}: ${j[1]} ${io==='i'?'input':'output'}">${j[1]}</button>`;
-rack.innerHTML=RACK.map(m=>`<section class="mod ${m.id}" id="m-${m.id}"><h2>${m.title}<span id="n-${m.id}"></span></h2>${m.id==='scope'?'<canvas class="pic" id="scr"></canvas>':m.id==='tkb'?`<div class="sw" id="rows">${ROWS.map(q=>`<button data-r="${q}"aria-label="Row ${q.toUpperCase()}">${q.toUpperCase()}</button>`).join('')}<button id="snap" aria-pressed="true">Semitones</button></div><div id="grid">${ST.map(n=>`<div role="slider" tabindex="0" data-n="${n}"><i></i></div>`).join('')}</div><div id="pads">${ST.map(n=>`<button data-p="${n}" aria-label="Pad ${n+1}">${n+1}</button>`).join('')}</div>`:`<svg class="pic" id="g-${m.id}" viewBox="0 0 300 74" preserveAspectRatio="none" aria-hidden="true"></svg>`}
+rack.innerHTML=RACK.map(m=>`<section class="mod ${m.id}" id="m-${m.id}"><h2>${m.title}<span id="n-${m.id}"></span>${m.id==='out'?'':`<button class="off" data-off="${m.id}" aria-label="Take ${m.title} off the rack">×</button>`}</h2>${m.id==='scope'?'<canvas class="pic" id="scr"></canvas>':m.id==='tkb'?`<div class="sw" id="rows">${ROWS.map(q=>`<button data-r="${q}"aria-label="Row ${q.toUpperCase()}">${q.toUpperCase()}</button>`).join('')}<button id="snap" aria-pressed="true">Semitones</button></div><div id="grid">${ST.map(n=>`<div role="slider" tabindex="0" data-n="${n}"><i></i></div>`).join('')}</div><div id="pads">${ST.map(n=>`<button data-p="${n}" aria-label="Pad ${n+1}">${n+1}</button>`).join('')}</div>`:`<svg class="pic" id="g-${m.id}" viewBox="0 0 300 74" preserveAspectRatio="none" aria-hidden="true"></svg>`}
 <div class="kn">${m.knobs.map(k=>`<button class="k" role="slider" data-k="${m.id}.${k[0]}" aria-label="${m.title} ${k[1]}"><i></i>${k[1]}<b></b></button>`).join('')}</div>
 ${m.sw?`<div class="sw">${m.sw[1].map((s,x)=>`<button data-s="${m.id}.${m.sw[0]}" data-v="${x}">${/^s\d$/.test(m.id)?'VC ':''}${s}</button>`).join('')}</div>`:''}
 ${m.ins.length?`<div class="jk">${m.ins.map(j=>jack(m,j,'i')).join('')}</div>`:''}${m.outs.length?`<div class="jk o">${m.outs.map(j=>jack(m,j,'o')).join('')}</div>`:''}</section>`).join('')+`<svg id="cables"></svg>`;
@@ -460,7 +474,7 @@ const cc={audio:'#30333c',cv:'#1f63d6',pulse:'#d9321f'};let ghost=null;
 function center(e){const a=e.getBoundingClientRect(),r=rack.getBoundingClientRect();return[a.left+a.width/2-r.left,a.top+14-r.top]}
 function cable([x1,y1],[x2,y2],c){const s=Math.min(90,24+Math.hypot(x2-x1,y2-y1)*.16),d=`M${x1} ${y1}C${x1+(x2-x1)*.2} ${y1+s} ${x2-(x2-x1)*.2} ${y2+s} ${x2} ${y2}`;return`<path d="${d}" stroke="#fff" stroke-width="7" opacity=".75"/><path d="${d}" stroke="${c}" stroke-width="4.5" opacity=".88"/><circle cx="${x1}" cy="${y1}" r="5.5" fill="${c}"/><circle cx="${x2}" cy="${y2}" r="5.5" fill="${c}"/>`}
 function cables(){$('cables').innerHTML=P.cables.map(([a,b])=>cable(center(outE[a]),center(inE[b]),cc[KIND[a]])).join('')+(ghost&&arm?cable(center(outE[arm]),ghost,cc[KIND[arm]]):'')}
-function draw(){KN.forEach(knobUI);grid();swUI();RACK.forEach(m=>pics(m.id));cables();$('about').textContent=P.about;$('seed').value=P.seed;$('undo').disabled=!hist.length}
+function draw(){place();KN.forEach(knobUI);grid();swUI();RACK.forEach(m=>pics(m.id));cables();$('about').textContent=P.about;$('seed').value=P.seed;$('undo').disabled=!hist.length}
 let keepT;const keep=()=>{lessonCheck();clearTimeout(keepT);keepT=setTimeout(()=>store.set('slopewave.now',P),250)};
 const mark=()=>{hist.push(JSON.stringify(P));if(hist.length>80)hist.shift();$('undo').disabled=false};
 function load(p,fresh){P=clean(p);disarm();send({t:'patch',p:P});if(fresh)send({t:'reset',s:P.seed});draw();keep()}
@@ -492,8 +506,29 @@ for(const t of['pointerup','pointercancel'])$('pads').addEventListener(t,e=>{if(
 $('pads').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.repeat){if(!on)start();send({t:'pad',n:+e.target.dataset.p,g:5})}});$('pads').addEventListener('keyup',e=>{if(e.key==='Enter'||e.key===' ')send({t:'pad',n:0,g:0})});
 function stage(k){if(!k)return;if(k.st!==shown){pads[shown]?.classList.remove('on');cells[shown]?.classList.remove('on');shown=k.st;pads[shown].classList.add('on');cells[shown].classList.add('on')}if(k.r!==shownR){shownR=k.r;document.querySelectorAll('[data-r]').forEach((b,n)=>b.classList.toggle('now',n===shownR))}
  if(vis.has('asr'))for(let n=0;n<3;n++){const h=Math.min(1,Math.max(0,lev[OUTS.indexOf('asr.o1')+n]/5))*62+2,q=$('as'+n);if(q){q.setAttribute('height',h);q.setAttribute('y',69-h)}}}
-$('nav').innerHTML=RACK.map(m=>`<button data-m="${m.id}">${m.title.replace('Wave shaper, ','Wave ').replace('oscillator','osc.')}</button>`).join('');
-$('nav').onclick=e=>{const b=e.target.closest('button');if(b)$('m-'+b.dataset.m).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})};
+$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='add'){palette($('pal').hidden);return}palette(false);goTo(b.dataset.m)};
+const goTo=id=>$('m-'+id).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
+
+// ---- which modules are on the rack ----
+const GROUPS=[['Sound sources',['nto','pco','src']],['Control',['s1','s2','s3','s4','adsr','tkb','ssg','asr']],['Sound shaping',['wt','wm','wb','ring','vcf','eq','mix']],['Utilities',['com','prc1','prc2','scope','out']]];
+const short=m=>m.title.replace('Wave shaper, ','Wave ').replace('oscillator','osc.'),name=id=>RACK.find(m=>m.id===id).title;
+let placed='';
+function place(){const key=P.mods.join();if(key===placed)return;placed=key;RACK.forEach(m=>$('m-'+m.id).hidden=!P.mods.includes(m.id));P.mods.forEach(i=>rack.append($('m-'+i)));
+ $('nav').innerHTML='<button id="add" aria-expanded="false" aria-controls="pal">+ Module</button>'+P.mods.map(i=>`<button data-m="${i}">${short(RACK.find(m=>m.id===i))}</button>`).join('');if(!$('pal').hidden)palette(true);P.mods.forEach(pics);fit()}
+function palette(open){$('pal').hidden=!open;$('add')?.setAttribute('aria-expanded',open);if(!open)return;const left=GROUPS.map(([t,a])=>[t,a.filter(i=>!P.mods.includes(i))]).filter(g=>g[1].length);
+ $('pal').innerHTML=left.map(([t,a])=>`<h3>${t}</h3><div>${a.map(i=>`<button data-add="${i}">${name(i)}</button>`).join('')}</div>`).join('')+(left.length?'<h3>Or</h3><div><button data-add="all">Add all of them</button></div>':'<h3>Every module is already on the rack.</h3>')}
+function put1(id,at){const m=P.mods.filter(i=>i!==id);m.splice(at==null?m.length:at,0,id);if(m.join()===P.mods.join())return;mark();P.mods=m;place();keep()}
+function addMod(id,at){if(id==='all'){mark();P.mods=[...P.mods,...RACK.map(m=>m.id).filter(i=>!P.mods.includes(i))];place();keep();palette(false);return}put1(id,at);palette(false);goTo(id);$('hint').textContent=arm?title(arm)+' → tap an input':'Added '+name(id)}
+function offMod(id){const own=c=>c.some(x=>x.split('.')[0]===id),n=P.cables.filter(own).length;mark();if(arm)disarm();P.cables=P.cables.filter(c=>!own(c));P.mods=P.mods.filter(i=>i!==id);place();commit();$('hint').textContent=`Took off ${name(id)}${n?` and its ${n} cable${n>1?'s':''}`:''}. Undo puts it back.`}
+$('pal').onclick=e=>{const b=e.target.closest('[data-add]');if(b&&!moved)addMod(b.dataset.add)};
+rack.addEventListener('click',e=>{const b=e.target.closest('[data-off]');if(b)offMod(b.dataset.off)});
+// with a mouse: drag from the list onto the rack, or drag a panel by its title to move it
+let lift1m=null,moved=false;const spot=e=>{const m=document.elementFromPoint(e.clientX,e.clientY)?.closest?.('.mod');if(!m)return null;const b=m.getBoundingClientRect();return{m,after:e.clientX>b.left+b.width/2}};
+addEventListener('pointerdown',e=>{moved=false;if(e.pointerType!=='mouse'||e.button||L)return;const a=e.target.closest('[data-add]'),h=e.target.closest('.mod h2');if(e.target.closest('.off'))return;const id=a?a.dataset.add:h?h.parentNode.id.slice(2):null;if(id&&id!=='all')lift1m={id,x:e.clientX,y:e.clientY}});
+addEventListener('pointermove',e=>{if(!lift1m)return;if(!moved&&Math.hypot(e.clientX-lift1m.x,e.clientY-lift1m.y)<7)return;moved=true;e.preventDefault();$('pal').classList.add('away');const h=$('held');h.hidden=false;h.textContent=name(lift1m.id);h.style.left=e.clientX+'px';h.style.top=e.clientY+'px';rack.querySelectorAll('.drop').forEach(x=>x.classList.remove('drop'));spot(e)?.m.classList.add('drop')});
+addEventListener('pointerup',e=>{if(!lift1m)return;const id=lift1m.id,q=spot(e);lift1m=null;$('held').hidden=true;$('pal').classList.remove('away');rack.querySelectorAll('.drop').forEach(x=>x.classList.remove('drop'));if(!moved)return;const over=e.target.closest?.('#top,#dock,header');
+ if(over)return;const m=P.mods.filter(i=>i!==id);let at=m.length;if(q){const t=q.m.id.slice(2);if(t===id)return;at=m.indexOf(t)+(q.after?1:0)}put1(id,at);palette(false)});
+addEventListener('selectstart',e=>{if(lift1m)e.preventDefault()});
 
 // ---- patching ----
 let arm=null,held=false,from=null;
@@ -607,9 +642,8 @@ function lessonShow(){const a=act(),n=L.d.s.length,last=L.i===n-1;$('tn').textCo
  $('tauto').hidden=L.ok;$('tback').disabled=!L.i;const b=$('tnext');b.disabled=!L.ok;b.textContent=last?'Finish':'Next';b.classList.toggle('ok',L.ok);const e=glow();if(!L.ok)requestAnimationFrame(()=>see(e))}
 function lessonCheck(){if(!L)return;const a=act();if(drag&&a.k)return;if(!L.ok&&met1(a)){L.ok=true;lessonShow()}}
 function step(i){L.i=i;L.ok=met1(act());if(act().g){row='a';grid()}lessonShow()}
-function only(ms){rack.querySelectorAll('.mod').forEach(m=>m.hidden=!!ms&&!ms.includes(m.id.slice(2)));$('nav').querySelectorAll('button').forEach(b=>b.hidden=!!ms&&!ms.includes(b.dataset.m));fit()}
-function begin(d){leave();mark();L={d,i:0,ok:false,was:hist[hist.length-1]};load({v:2,name:d.t,about:'',seed:7,knobs:d.set,cables:[]},true);$('patch').selectedIndex=-1;$('lessons').hidden=true;$('learn').setAttribute('aria-expanded',false);$('tut').hidden=false;document.body.classList.add('lesson');document.body.classList.toggle('keyson',!!d.keys);only(d.m);buildKeys();scrollTo(0,0);step(0);if(!on)start()}
-function leave(){if(!L)return;L=null;glow();$('tut').hidden=true;document.body.classList.remove('lesson','keyson');only(null);buildKeys()}
+function begin(d){leave();mark();L={d,i:0,ok:false,was:hist[hist.length-1]};load({v:2,name:d.t,about:'',seed:7,knobs:d.set,cables:[],mods:d.m},true);$('patch').selectedIndex=-1;$('lessons').hidden=true;$('learn').setAttribute('aria-expanded',false);$('tut').hidden=false;document.body.classList.add('lesson');document.body.classList.toggle('keyson',!!d.keys);palette(false);fit();buildKeys();scrollTo(0,0);step(0);if(!on)start()}
+function leave(){if(!L)return;L=null;glow();$('tut').hidden=true;document.body.classList.remove('lesson','keyson');fit();buildKeys()}
 $('lessons').innerHTML=LESSONS.map((d,n)=>`<button data-l="${n}"><b>${d.t}</b>${d.d} ${d.s.length} steps.</button>`).join('');
 $('learn').onclick=()=>{const o=$('lessons').hidden;$('lessons').hidden=!o;$('learn').setAttribute('aria-expanded',o)};
 $('lessons').onclick=e=>{const b=e.target.closest('button');if(b)begin(LESSONS[b.dataset.l])};

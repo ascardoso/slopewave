@@ -1,0 +1,9 @@
+{
+  "name": "Slopewave",
+  "short_name": "Slopewave",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#1a3590",
+  "theme_color": "#1a3590",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }]
+}
